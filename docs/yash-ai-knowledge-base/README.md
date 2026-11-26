@@ -1,6 +1,6 @@
 # YASH AI Phase 1 — Audited Knowledge Base
 
-This package replaces the initial draft with a source-backed snapshot of public information reviewed on 2026-10-13 and reconciled against the current local application data on 2026-10-28.
+This package replaces the initial draft with a source-backed snapshot of public information reviewed on 2026-10-13 and reconciled against the current local application data on 2026-10-28. Profile facts were reconciled with the public About page on 2026-11-26.
 
 ## Contents
 - `data/profile.json` — verified profile basics and unresolved fields
@@ -12,4 +12,4 @@ This package replaces the initial draft with a source-backed snapshot of public 
 - `policies/answer-policy.md` — grounding and honesty rules
 
 ## Important
-This is an audit artifact, not a deployed chatbot. JSON records are the canonical source for assistant answers; application data is compared against them and may contain local planned items that are absent from the audited public source. It contains unresolved facts and links that were not live-tested. Do not label demos as verified live unless a separate browser smoke test succeeds. Do not add unverified profile claims.
+This is an audit artifact, not a deployed chatbot. `src/data/profile.json` is the canonical profile record consumed by both the About page and the serverless assistant runtime; `data/profile.json` mirrors it for schema-backed audit history. Project and AI Labs records in this package remain the assistant's audited source records. Application data may contain local planned items absent from the audited public source. Some facts and links remain unresolved or not live-tested. Do not label demos as verified live unless a separate browser smoke test succeeds. Do not add unverified profile claims.

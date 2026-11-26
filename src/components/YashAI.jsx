@@ -8,6 +8,33 @@ const suggestedQuestions = [
   "What technologies does he work with?",
   "What is he currently building?",
 ];
+const MAX_HISTORY_MESSAGES = 8;
+const MAX_HISTORY_MESSAGE_LENGTH = 1200;
+const MAX_HISTORY_CONTEXT_LENGTH = 6000;
+
+function getConversationHistory(messages) {
+  const recentMessages = messages
+    .filter(
+      (message) =>
+        ["user", "assistant"].includes(message.role) &&
+        typeof message.content === "string" &&
+        message.content.trim()
+    )
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map(({ role, content }) => ({
+      role,
+      content: content.trim().slice(0, MAX_HISTORY_MESSAGE_LENGTH),
+    }));
+
+  const boundedHistory = [];
+  let totalLength = 0;
+  for (const message of recentMessages.reverse()) {
+    if (totalLength + message.content.length > MAX_HISTORY_CONTEXT_LENGTH) break;
+    boundedHistory.push(message);
+    totalLength += message.content.length;
+  }
+  return boundedHistory.reverse();
+}
 
 function safeUrl(value) {
   try {
@@ -177,12 +204,13 @@ export default function YashAI() {
     setQuestion("");
     setStatus("thinking");
     setMessages((current) => [...current, { role: "user", content: trimmed }]);
+    const history = getConversationHistory(messages);
 
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, history }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {

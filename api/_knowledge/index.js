@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-export const profile = require("./profile.json");
+export const profile = require("../../src/data/profile.json");
 export const aiLabs = require("./ai-labs.json");
 export const projects = [
   require("./projects/ai-document-assistant.json"),

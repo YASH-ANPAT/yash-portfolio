@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  contactFieldLimits,
   contactInitialValues,
   createMailtoUrl,
   validateContact,
@@ -70,10 +71,23 @@ export default function EmailComposer({ isOpen, onClose }) {
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const error = new Error(
-          result.message || "Email delivery is unavailable."
-        );
-        error.failureType = response.status === 503 ? "unavailable" : "provider";
+        const error = new Error(result.message || "Email delivery is unavailable.");
+        error.validationErrors = result.errors;
+        if (response.status === 400) {
+          error.failureType = "validation";
+        } else if (response.status === 413) {
+          error.failureType = "request-size";
+        } else if (response.status === 429) {
+          error.failureType = "rate-limit";
+        } else if (response.status === 503 && result.code === "email_not_configured") {
+          error.failureType = "unavailable";
+        } else if (response.status === 503 && result.code === "rate_limit_unavailable") {
+          error.failureType = "rate-limit-unavailable";
+        } else if (response.status === 503) {
+          error.failureType = "unavailable";
+        } else {
+          error.failureType = "provider";
+        }
         throw error;
       }
 
@@ -82,20 +96,28 @@ export default function EmailComposer({ isOpen, onClose }) {
     } catch (error) {
       console.error("Email delivery failed:", error);
       setFailureType(error.failureType || "network");
+      if (error.validationErrors && typeof error.validationErrors === "object") {
+        setErrors(error.validationErrors);
+      }
       setStatus("error");
     }
   };
 
+  const statusMessages = {
+    unavailable: "Direct delivery is not configured on this deployment.",
+    provider: "The delivery service could not send your message. Your draft is still here.",
+    validation: "Please correct the highlighted fields before sending.",
+    "request-size": "The message payload is too large. Please shorten your message and try again.",
+    "rate-limit": "Too many messages have been sent recently. Please wait before trying again.",
+    "rate-limit-unavailable": "The protection service is temporarily unavailable. Please try again later. Your draft is still here.",
+    network: "The delivery endpoint could not be reached. Your draft is still here.",
+  };
   const statusMessage =
     status === "success"
       ? "Message sent. Thanks for reaching out."
-      : failureType === "unavailable"
-        ? "Direct delivery is not configured on this deployment."
-        : failureType === "provider"
-          ? "The delivery service could not send your message. Your draft is still here."
-          : failureType === "network"
-            ? "The delivery endpoint could not be reached. Your draft is still here."
-            : "";
+      : status === "error"
+        ? statusMessages[failureType] || ""
+        : "";
 
   return (
     <div
@@ -140,7 +162,7 @@ export default function EmailComposer({ isOpen, onClose }) {
                 value={values.name}
                 onChange={updateField}
                 autoComplete="name"
-                maxLength={80}
+                maxLength={contactFieldLimits.name}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "contact-name-error" : undefined}
               />
@@ -155,7 +177,7 @@ export default function EmailComposer({ isOpen, onClose }) {
                 value={values.email}
                 onChange={updateField}
                 autoComplete="email"
-                maxLength={160}
+                maxLength={contactFieldLimits.email}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "contact-email-error" : undefined}
               />
@@ -169,7 +191,7 @@ export default function EmailComposer({ isOpen, onClose }) {
               name="subject"
               value={values.subject}
               onChange={updateField}
-              maxLength={140}
+              maxLength={contactFieldLimits.subject}
               aria-invalid={Boolean(errors.subject)}
               aria-describedby={errors.subject ? "contact-subject-error" : undefined}
             />
@@ -183,7 +205,7 @@ export default function EmailComposer({ isOpen, onClose }) {
               value={values.message}
               onChange={updateField}
               rows={5}
-              maxLength={2000}
+              maxLength={contactFieldLimits.message}
               aria-invalid={Boolean(errors.message)}
               aria-describedby={errors.message ? "contact-message-error" : undefined}
             />
@@ -212,7 +234,7 @@ export default function EmailComposer({ isOpen, onClose }) {
           )}
 
           <div className="contact-composer-actions">
-            {status === "error" && (
+            {status === "error" && failureType !== "validation" && (
               <a
                 className={`contact-fallback ${
                   failureType === "unavailable" ? "crimson-button" : "ghost-button"

@@ -1,59 +1,12 @@
-const requestsByIp = new Map();
-const WINDOW_MS = 60 * 60 * 1000;
+import { validateContact } from "../src/utils/contactValidation.js";
+import { checkRateLimit } from "./_lib/rateLimit.js";
+
+const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 const MAX_REQUESTS_PER_WINDOW = 5;
-
-function getClientIp(request) {
-  return request.headers["x-forwarded-for"]?.split(",")[0]?.trim() || "unknown";
-}
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  const recentRequests = (requestsByIp.get(ip) || []).filter(
-    (timestamp) => now - timestamp < WINDOW_MS
-  );
-
-  if (recentRequests.length >= MAX_REQUESTS_PER_WINDOW) {
-    requestsByIp.set(ip, recentRequests);
-    return true;
-  }
-
-  recentRequests.push(now);
-  requestsByIp.set(ip, recentRequests);
-  return false;
-}
 
 function sendJson(response, status, payload) {
   response.status(status).setHeader("Content-Type", "application/json");
   return response.end(JSON.stringify(payload));
-}
-
-function validatePayload(payload) {
-  const { name, email, subject, message } = payload || {};
-  const errors = {};
-
-  if (!name || typeof name !== "string" || name.trim().length < 2) {
-    errors.name = "Name is required.";
-  }
-  if (
-    !email ||
-    typeof email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-  ) {
-    errors.email = "A valid email is required.";
-  }
-  if (!subject || typeof subject !== "string" || subject.trim().length < 2) {
-    errors.subject = "Subject is required.";
-  }
-  if (
-    !message ||
-    typeof message !== "string" ||
-    message.trim().length < 20 ||
-    message.trim().length > 2000
-  ) {
-    errors.message = "Message must be between 20 and 2000 characters.";
-  }
-
-  return errors;
 }
 
 export default async function handler(request, response) {
@@ -62,8 +15,18 @@ export default async function handler(request, response) {
     return sendJson(response, 405, { message: "Method not allowed." });
   }
 
-  const ip = getClientIp(request);
-  if (isRateLimited(ip)) {
+  const rateLimit = await checkRateLimit(request, {
+    scope: "send-email",
+    limit: MAX_REQUESTS_PER_WINDOW,
+    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+  });
+  if (rateLimit.status === "unavailable") {
+    return sendJson(response, 503, {
+      code: "rate_limit_unavailable",
+      message: "Email delivery is temporarily unavailable. Please try again later.",
+    });
+  }
+  if (rateLimit.status === "limited") {
     return sendJson(response, 429, {
       message: "Too many messages. Please try again later.",
     });
@@ -74,7 +37,7 @@ export default async function handler(request, response) {
     return sendJson(response, 200, { ok: true });
   }
 
-  const errors = validatePayload(payload);
+  const errors = validateContact(payload);
   if (Object.keys(errors).length > 0) {
     return sendJson(response, 400, { message: "Please check the form fields.", errors });
   }
@@ -87,6 +50,7 @@ export default async function handler(request, response) {
     globalThis.process?.env || {};
   if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !CONTACT_TO_EMAIL) {
     return sendJson(response, 503, {
+      code: "email_not_configured",
       message: "Email delivery is not configured.",
     });
   }
@@ -111,7 +75,12 @@ export default async function handler(request, response) {
       signal: AbortSignal.timeout(15000),
     });
   } catch (error) {
-    console.error("Email provider request failed:", error);
+    console.error("Email provider request failed:", {
+      name: String(error?.name || "Error").slice(0, 80),
+      message: String(error?.message || "Unknown network error")
+        .replace(/[\r\n]/g, " ")
+        .slice(0, 240),
+    });
     return sendJson(response, 502, {
       message: "The email provider could not be reached.",
     });

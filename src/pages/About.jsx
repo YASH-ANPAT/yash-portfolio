@@ -1,9 +1,16 @@
-const identityFacts = [
-  ["Focus", "AI / ML · Intelligent Systems"],
-  ["Based in", "Pune, India"],
-  ["Education", "Computer Engineering · SPPU"],
-  ["Graduation", "2027"],
-];
+import profile from "../data/profile.json";
+
+const identityFacts = profile.verified_facts
+  .filter((fact) => fact.section === "identity")
+  .map(({ label, value }) => [label, value]);
+
+const educationFacts = profile.verified_facts.filter(
+  (fact) => fact.section === "education" || fact.education_label
+);
+const educationDescription = profile.verified_facts.find(
+  (fact) => fact.key === "education_description"
+)?.value;
+const degree = educationFacts.find((fact) => fact.key === "degree")?.value;
 
 const thinkingPrinciples = [
   {
@@ -171,29 +178,25 @@ export default function AboutPage() {
         <section className="about-profile-education">
           <div className="about-profile-education-label">05 / EDUCATION</div>
           <div className="about-profile-education-content">
-            <h2>COMPUTER ENGINEERING</h2>
+            <h2>{degree?.toUpperCase()}</h2>
             <dl className="about-profile-education-facts">
-              <div>
-                <dt>DEGREE</dt>
-                <dd>Computer Engineering</dd>
-              </div>
-              <div>
-                <dt>INSTITUTION</dt>
-                <dd>AISSMS College of Engineering, Pune</dd>
-              </div>
-              <div>
-                <dt>UNIVERSITY</dt>
-                <dd>Savitribai Phule Pune University (SPPU)</dd>
-              </div>
-              <div>
-                <dt>GRADUATION</dt>
-                <dd className="about-profile-education-graduation">2027</dd>
-              </div>
+              {educationFacts.map(({ key, label, education_label, value }) => (
+                <div key={key}>
+                  <dt>{education_label || label}</dt>
+                  <dd
+                    className={
+                      key === "graduation"
+                        ? "about-profile-education-graduation"
+                        : undefined
+                    }
+                  >
+                    {value}
+                  </dd>
+                </div>
+              ))}
             </dl>
             <p className="about-profile-education-description">
-              Currently pursuing Computer Engineering with a focus on building
-              a strong foundation in software engineering, machine learning,
-              and intelligent systems.
+              {educationDescription}
             </p>
           </div>
         </section>

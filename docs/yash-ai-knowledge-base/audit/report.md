@@ -2,6 +2,7 @@
 
 Audit date: 2026-10-13  
 Reconciliation date: 2026-10-28
+Profile reconciliation date: 2026-11-26
 
 ## Scope
 Reviewed the public portfolio URL, public GitHub profile, portfolio source data (`projects.js`, `aiLabs.js`), and available public repositories/readmes/source files for AI Document Assistant, Predictive Maintenance Platform, Food Delivery Time Prediction, NewsHub, MediKeeps, and Wumpus Game AI.
@@ -47,8 +48,10 @@ The current local `src/data/aiLabs.js` additionally contains:
 
 Temporal ML was not present in the audited public source. It is retained in the reconciled knowledge base as a local planned item, with the discrepancy explicitly recorded. It must not be described as publicly verified, implemented, or deployed.
 
-## Unverified profile facts
-The accessible public sources did not reliably establish current degree/graduation date, CGPA, employment/internship history, certifications, awards, hackathon results, or leadership achievements. Do not add these as factual claims until supported by an accessible source or explicitly confirmed by the user with provenance marked as user-confirmed.
+## Profile statements and remaining unknowns
+The public About page currently states Computer Engineering, AISSMS College of Engineering, Pune, Savitribai Phule Pune University (SPPU), and expected graduation in 2027. These are classified as public portfolio statements, not independently verified enrollment or qualification records. The canonical `src/data/profile.json` record is consumed by both the About page and the serverless assistant runtime; this audit package mirrors that profile record.
+
+Current CGPA or percentage, employment/internship history, certifications, awards, hackathon results, leadership achievements, availability, and preferred roles remain unknown. Independent verification of current enrollment, institution affiliation, and expected graduation also remains unknown. Do not present these as independently confirmed facts without an authoritative source or explicit user confirmation with provenance marked as user-confirmed.
 
 ## Deployment caveat
 A URL in portfolio source is not proof that the app is live. Some deployment URLs could not be inspected by the web reader; that is inconclusive, not proof of downtime. The JSON records distinguish listed links from live-verified deployments.
@@ -56,13 +59,14 @@ A URL in portfolio source is not proof that the app is live. Some deployment URL
 ## Reconciliation findings
 - JSON records remain the canonical source for future assistant answers.
 - School Management System remains unresolved: its current portfolio repository link points to `https://github.com/YASH-ANPAT`, the general GitHub profile, not a dedicated repository.
-- Profile records continue to leave degree details, CGPA, employment, certifications, awards, leadership, and availability unknown because the supplied audit did not verify them.
+- Public About page education statements are now available to the assistant with their public-page provenance; independent verification of enrollment, institution affiliation, and expected graduation remains unknown.
+- Profile records continue to leave CGPA, employment, certifications, awards, leadership, availability, and preferred roles unknown.
 - Project records retain deployment availability and evaluation metrics as unknown where the supplied audit did not verify them.
 - Temporal ML is recorded as `planned` only because it exists in the current local application data; its absence from the audited public source is preserved as a discrepancy.
 - The schema now defines variants for project records, the profile aggregate, the AI Labs aggregate, and the link-status audit so every JSON document in this package can be validated consistently.
 
 ## Recommended next steps
-1. Confirm or supply authoritative profile details (resume or current profile text).
+1. Obtain an authoritative source if independent verification of current education or enrollment is required.
 2. Resolve School Management System's dedicated repository link.
 3. Confirm whether Temporal ML should be published and update the public source or remove it from the public-facing knowledge set.
 4. Manually smoke-test each demo in a normal browser and update link status without converting reachability into deployment proof.

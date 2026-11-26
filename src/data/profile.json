@@ -1,0 +1,111 @@
+{
+  "id": "profile-yash-anpat",
+  "type": "professional_profile",
+  "name": "Yash Anpat",
+  "headline": "AIML Engineer & Software Developer",
+  "headline_source": "https://yash-anpat.vercel.app/",
+  "status": "public_profile",
+  "verification": "public_portfolio_statements_not_independently_verified",
+  "verified_facts": [
+    {
+      "claim": "Public GitHub profile exists and links to the portfolio website.",
+      "source": "https://github.com/YASH-ANPAT",
+      "verification": "verified_public_page"
+    },
+    {
+      "claim": "Portfolio site title identifies Yash Anpat as AIML Engineer & Software Developer.",
+      "source": "https://yash-anpat.vercel.app/",
+      "verification": "page_title_observed"
+    },
+    {
+      "claim": "The public About page lists Yash's focus as AI / ML · Intelligent Systems.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "focus",
+      "section": "identity",
+      "label": "Focus",
+      "value": "AI / ML · Intelligent Systems"
+    },
+    {
+      "claim": "The public About page lists Yash as based in Pune, India.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "location",
+      "section": "identity",
+      "label": "Based in",
+      "value": "Pune, India"
+    },
+    {
+      "claim": "The public About page summarizes Yash's education as Computer Engineering · SPPU.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "education_summary",
+      "section": "identity",
+      "label": "Education",
+      "value": "Computer Engineering · SPPU"
+    },
+    {
+      "claim": "The public About page lists an expected graduation year of 2027.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "graduation",
+      "section": "identity",
+      "education_label": "GRADUATION",
+      "label": "Graduation",
+      "value": "2027"
+    },
+    {
+      "claim": "The public About page lists the degree as Computer Engineering.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "degree",
+      "section": "education",
+      "label": "DEGREE",
+      "value": "Computer Engineering"
+    },
+    {
+      "claim": "The public About page lists AISSMS College of Engineering, Pune as the institution.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "institution",
+      "section": "education",
+      "label": "INSTITUTION",
+      "value": "AISSMS College of Engineering, Pune"
+    },
+    {
+      "claim": "The public About page lists Savitribai Phule Pune University (SPPU) as the university.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "university",
+      "section": "education",
+      "label": "UNIVERSITY",
+      "value": "Savitribai Phule Pune University (SPPU)"
+    },
+    {
+      "claim": "The public About page says Yash is currently pursuing Computer Engineering, building a foundation in software engineering, machine learning, and intelligent systems.",
+      "source": "https://yash-anpat.vercel.app/about",
+      "verification": "public_portfolio_statement",
+      "key": "education_description",
+      "section": "education_description",
+      "value": "Currently pursuing Computer Engineering with a focus on building a strong foundation in software engineering, machine learning, and intelligent systems."
+    }
+  ],
+  "unknowns": [
+    "Independent verification of current enrollment, institution affiliation, and expected graduation date",
+    "Current CGPA or percentage",
+    "Current internship/employment history",
+    "Certifications, awards, hackathon outcomes, leadership roles",
+    "Current availability and preferred roles"
+  ],
+  "links": {
+    "portfolio": "https://yash-anpat.vercel.app/",
+    "about": "https://yash-anpat.vercel.app/about",
+    "github": "https://github.com/YASH-ANPAT",
+    "linkedin": "https://www.linkedin.com/in/yash-anpat/"
+  },
+  "limitations": [
+    "Education and location details are statements published on the portfolio About page; they are not independently verified.",
+    "LinkedIn page content could not be inspected by the web reader.",
+    "Do not fill unknown profile fields from inference."
+  ]
+}

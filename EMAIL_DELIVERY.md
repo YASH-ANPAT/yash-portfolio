@@ -32,9 +32,9 @@ Resend API documentation:
 
 The endpoint validates all fields, rejects honeypot submissions, limits each
 client IP to five attempts per hour, and does not return provider credentials
-or provider response details to the client. The rate limit is intentionally
-lightweight and in-memory; a distributed rate limiter should replace it if the
-site receives significant traffic or multiple serverless instances.
+or provider response details to the client. Both the email and assistant APIs
+use a shared, atomic Upstash Redis REST rate limiter; email allows five requests
+per IP per hour and YASH AI allows twenty.
 
 ## Local API development
 
@@ -48,11 +48,40 @@ project:
 3. Configure local-only values with `vercel env pull .env.local` or an existing
    `.env.local`; never commit that file or print its values.
 
+Both APIs require server-only `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN`. Local API calls also fail closed with HTTP 503 if
+these are missing or Redis cannot be reached. Do not bypass this behavior with
+an in-memory fallback.
+
 The assistant requires `GROQ_API_KEY` and optionally `GROQ_MODEL`
 (`openai/gpt-oss-20b`). Email delivery requires `RESEND_API_KEY`,
 `RESEND_FROM_EMAIL`, and `CONTACT_TO_EMAIL`. These variables must remain
 server-side and should be configured separately for Vercel Preview and
 Production.
+
+## Upstash free-tier limits
+
+Use the Upstash Redis Free plan only (the published free plan requires no
+credit card). Its limits are one database, 250 MB storage, 500,000 commands
+per month, and 10 GB monthly bandwidth:
+https://upstash.com/pricing/redis
+
+Each protected API request uses an atomic Redis Lua `EVAL` through the REST
+endpoint. If the database is unavailable, its quota is exhausted, or the
+response is invalid, the APIs return a safe HTTP 503 and do not bypass the
+limiter. This can temporarily disable AI and email submissions until Redis is
+available or the free monthly quota resets. Do not enable automatic upgrades,
+attach billing for a paid tier, or configure a paid fallback.
+
+The limiter trusts Vercel's `X-Forwarded-For` header only in the Vercel
+runtime; Vercel documents that it overwrites this header to prevent IP
+spoofing. Outside Vercel, local development uses the connection's socket IP,
+not a client-supplied forwarding header.
+
+Upstash implementation references:
+
+- https://upstash.com/docs/redis/commands/scripting/eval
+- https://upstash.com/docs/redis/overall/billing
 
 ## YASH AI configuration
 
