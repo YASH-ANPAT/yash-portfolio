@@ -108,7 +108,7 @@ export default function EmailComposer({ isOpen, onClose }) {
     provider: "The delivery service could not send your message. Your draft is still here.",
     validation: "Please correct the highlighted fields before sending.",
     "request-size": "The message payload is too large. Please shorten your message and try again.",
-    "rate-limit": "Too many messages have been sent recently. Please wait before trying again.",
+    "rate-limit": "Too many messages have been sent recently. Please wait before trying again, or use the mail app instead to send your message now.",
     "rate-limit-unavailable": "The protection service is temporarily unavailable. Please try again later. Your draft is still here.",
     network: "The delivery endpoint could not be reached. Your draft is still here.",
   };
