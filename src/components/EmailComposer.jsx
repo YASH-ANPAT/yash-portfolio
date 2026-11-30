@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   contactFieldLimits,
   contactInitialValues,
@@ -119,7 +120,7 @@ export default function EmailComposer({ isOpen, onClose }) {
         ? statusMessages[failureType] || ""
         : "";
 
-  return (
+  return createPortal(
     <div
       className="contact-modal-backdrop"
       role="presentation"
@@ -273,6 +274,7 @@ export default function EmailComposer({ isOpen, onClose }) {
           </p>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
